@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5132">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سطح‌بندی پدل کلاپ">
+<title>سطح‌بندی بازیکنان پدل کلاپ</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:#eef2f5;color:#1d2530;display:flex;justify-content:center}
+.app{width:100%;max-width:520px;min-height:100%;background:#f7f9fb;display:flex;flex-direction:column;position:relative}
+.topbar{flex-shrink:0;position:sticky;top:0;z-index:10;background:#fff;color:#0f5132;padding:18px 16px 14px;padding-top:calc(18px + env(safe-area-inset-top));text-align:center;border-bottom:1px solid #e3e9ee}
+.topbar img{height:84px;width:auto;display:block;margin:0 auto 8px}
+.topbar h1{margin:0;font-size:16px;font-weight:800;line-height:1.7}
+.topbar .sub{font-size:12px;color:#5b6573;margin-top:4px}
+.search{flex-shrink:0;padding:12px 16px 0;background:#0f5132}
+.search input{width:100%;padding:12px 14px;font-size:15px;border:0;border-radius:12px;font-family:inherit;background:#fff;color:#1d2530;outline:none}
+.chips{flex-shrink:0;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:12px 16px 14px;background:#0f5132;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.55) transparent;cursor:grab;user-select:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{height:4px}
+.chips::-webkit-scrollbar-thumb{background:rgba(255,255,255,.55);border-radius:4px}
+.chip{flex:0 0 auto;scroll-snap-align:start;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-family:inherit;cursor:pointer}
+.chip.active{background:#fff;color:#0f5132;border-color:#fff;font-weight:800}
+.meta{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px 4px;font-size:13px;color:#5b6573}
+.list{padding:8px 16px 16px;flex:1}
+.card{background:#fff;border-radius:14px;padding:13px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.idx{color:#8a94a1;font-size:12px;margin-left:10px;min-width:24px}
+.name{font-weight:600;flex:1;min-width:0;padding:0 10px}
+.badge{flex-shrink:0;display:inline-block;direction:ltr;unicode-bidi:isolate;padding:4px 11px;border-radius:999px;font-weight:800;font-size:13px;color:#fff;background:#64748b;min-width:42px;text-align:center}
+.lvl-A-{background:#7b2cbf}
+.lvl-B-{background:#1d4ed8}
+.lvl-C\+{background:#0d9488}
+.lvl-C{background:#16a34a}
+.lvl-C-{background:#65a30d}
+.lvl-D\+{background:#ca8a04}
+.lvl-D{background:#ea580c}
+.empty{text-align:center;color:#5b6573;padding:40px 16px;font-size:14px}
+.pager{flex-shrink:0;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 16px 18px;flex-wrap:wrap}
+.pager button{min-width:38px;height:38px;border-radius:10px;border:1px solid #d5dce3;background:#fff;font-family:inherit;font-size:14px;cursor:pointer;color:#1d2530}
+.pager button.active{background:#0f5132;border-color:#0f5132;color:#fff;font-weight:800}
+.pager button:disabled{opacity:.4;cursor:default}
+.footer{flex-shrink:0;text-align:center;font-size:12px;color:#5b6573;padding:14px 16px 22px;border-top:1px solid #e3e9ee;background:#fff;line-height:1.9}
+.footer .pub{margin-top:4px;color:#0f5132;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <img src="logo.jpg" alt="لوگو کلاپ">
+    <h1>سطح‌بندی بازیکنان پدل مجموعه فرهنگی ورزشی کلاپ (مطابق Rulo)</h1>
+    <div class="sub">نام خود را جست‌وجو کنید یا سطح را انتخاب کنید</div>
+  </header>
+  <div class="search">
+    <input id="q" type="search" placeholder="جست‌وجوی نام..." autocomplete="off">
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="meta"><span id="count"></span><span id="pageinfo"></span></div>
+  <main class="list" id="list"></main>
+  <nav class="pager" id="pager"></nav>
+  <footer class="footer">
+    سطح A- بالاترین و D پایین‌ترین سطح است
+    <div class="pub">انتشار: ۹ آذرماه ۱۴۰۵ : کمیته فنی مجموعه فرهنگی ورزشی کلاپ</div>
+  </footer>
+</div>
+<script>
+const players = [{"name": "انوشا شاهقلی", "level": "A-"}, {"name": "آرش عقیلی", "level": "B-"}, {"name": "مسعود پیروزی", "level": "B-"}, {"name": "پارسا تجری", "level": "B-"}, {"name": "اشکان اتحادی", "level": "C+"}, {"name": "امیرحسین خسرونژاد", "level": "C+"}, {"name": "دانیال حاجیوند", "level": "C+"}, {"name": "روزبه فرجی", "level": "C+"}, {"name": "شهریار اهرزاد", "level": "C+"}, {"name": "مانی خسروی", "level": "C+"}, {"name": "کوشا فدایی", "level": "C+"}, {"name": "آرش آریان زاد", "level": "C"}, {"name": "احسان قربانی", "level": "C"}, {"name": "امین شیرمحمدلی", "level": "C"}, {"name": "حسین غلامی", "level": "C"}, {"name": "سبحان اهرزاد", "level": "C"}, {"name": "شایان جلالی", "level": "C"}, {"name": "علیرضا رجب زاده", "level": "C"}, {"name": "محمد بنی کمال", "level": "C"}, {"name": "محمد کریمی", "level": "C"}, {"name": "مهران رجبی", "level": "C"}, {"name": "نوید طاهری", "level": "C"}, {"name": "پارسا صابری", "level": "C"}, {"name": "پرهام قلعه قافی", "level": "C"}, {"name": "آرمان پایان", "level": "C-"}, {"name": "امیرحسین محمدزاده", "level": "C-"}, {"name": "رضا گلندی", "level": "C-"}, {"name": "سعید پایان", "level": "C-"}, {"name": "شادمهر اهرزاد", "level": "C-"}, {"name": "علیرضا عبادی", "level": "C-"}, {"name": "فرهاد اهرزاد", "level": "C-"}, {"name": "محمد جغتایی", "level": "C-"}, {"name": "محمد دستورانی", "level": "C-"}, {"name": "محمد نوروزی", "level": "C-"}, {"name": "مسعود منتظری", "level": "C-"}, {"name": "مهدی بشکار", "level": "C-"}, {"name": "میلاد دوستی نوری", "level": "C-"}, {"name": "نیما خسروی", "level": "C-"}, {"name": "ابوالفضل محمدی", "level": "D+"}, {"name": "احسان عزیزی", "level": "D+"}, {"name": "امان سپاهی", "level": "D+"}, {"name": "امیرصبوحی مقدم", "level": "D+"}, {"name": "بابک گلگون", "level": "D+"}, {"name": "سینا نوحیان", "level": "D+"}, {"name": "شایان شهریاری", "level": "D+"}, {"name": "علی بذرافشان", "level": "D+"}, {"name": "علی جعفری", "level": "D+"}, {"name": "فریدون ابراهیمی", "level": "D+"}, {"name": "مبین قلعه قافی", "level": "D+"}, {"name": "محسن نعیمی", "level": "D+"}, {"name": "محسن پایان", "level": "D+"}, {"name": "محمد نعیمی", "level": "D+"}, {"name": "محمدشمس آبادی", "level": "D+"}, {"name": "مرتضی خالقی", "level": "D+"}, {"name": "مسعود خمر", "level": "D+"}, {"name": "مهدی جعفری", "level": "D+"}, {"name": "مهدی میردوستی", "level": "D+"}, {"name": "هامان ویزواری", "level": "D+"}, {"name": "پارسا صبوحی مقدم", "level": "D+"}, {"name": "پویا کاوسی", "level": "D+"}, {"name": "آرسس روحی", "level": "D"}, {"name": "آریا بهراد", "level": "D"}, {"name": "آیین قزلجه", "level": "D"}, {"name": "ابراهیم قاضی مقدم", "level": "D"}, {"name": "ابراهیم محسنی", "level": "D"}, {"name": "ابولفضل خادمی", "level": "D"}, {"name": "احسان ناهری", "level": "D"}, {"name": "امیرحسین عباسی", "level": "D"}, {"name": "امیرحسین یزدی", "level": "D"}, {"name": "امیررضا بیگلری", "level": "D"}, {"name": "امیرهاشم آبادی", "level": "D"}, {"name": "امین حیدری", "level": "D"}, {"name": "امین خسروی", "level": "D"}, {"name": "امین رسولی", "level": "D"}, {"name": "ایلیار ایگدری", "level": "D"}, {"name": "برهان اوی زاده", "level": "D"}, {"name": "توحید ممشلی", "level": "D"}, {"name": "حسام بهرامی", "level": "D"}, {"name": "حمزه دهگان", "level": "D"}, {"name": "حمید آقچلی", "level": "D"}, {"name": "حمید طباطبایی", "level": "D"}, {"name": "داوود طالبی", "level": "D"}, {"name": "رحیم رحیمی", "level": "D"}, {"name": "رضا حقیقی", "level": "D"}, {"name": "روزبه مداح", "level": "D"}, {"name": "سالار رفیعی", "level": "D"}, {"name": "سامان آتابای", "level": "D"}, {"name": "سعید فرجی", "level": "D"}, {"name": "سید حسن طباطبایی", "level": "D"}, {"name": "سید منصور حسینی", "level": "D"}, {"name": "طاها عباسیان", "level": "D"}, {"name": "عبدالحمید کمی", "level": "D"}, {"name": "عطا شیرمحمدی", "level": "D"}, {"name": "علی زمانی", "level": "D"}, {"name": "علی مزینانی", "level": "D"}, {"name": "علی معصومی", "level": "D"}, {"name": "علیرضا اسلامی مقدم", "level": "D"}, {"name": "علیرضا یزدان دوست", "level": "D"}, {"name": "مجتبی الداغی", "level": "D"}, {"name": "محسن اهرزاد", "level": "D"}, {"name": "محسن محمدخانی", "level": "D"}, {"name": "محمد اسدی", "level": "D"}, {"name": "محمد امین سلمانی", "level": "D"}, {"name": "محمد سعید پیروز", "level": "D"}, {"name": "محمد قربان بابایانی", "level": "D"}, {"name": "محمدعلی اسماعیلی", "level": "D"}, {"name": "محمود حقیقی", "level": "D"}, {"name": "مرتضی اسدی", "level": "D"}, {"name": "مسعود فرامرزی", "level": "D"}, {"name": "مهدی حدادی", "level": "D"}, {"name": "مهدی قاضوی", "level": "D"}, {"name": "میکائیل شیری", "level": "D"}, {"name": "ناصر کر", "level": "D"}, {"name": "نعیم آتابای", "level": "D"}, {"name": "نوید ممشلی", "level": "D"}, {"name": "هادی خسروی", "level": "D"}, {"name": "هدایت علی نژاد", "level": "D"}, {"name": "هومن رنجبر", "level": "D"}, {"name": "کسری حاجی محمدی", "level": "D"}, {"name": "کوروش زمانی", "level": "D"}, {"name": "یونس آوری", "level": "D"}];
+const LEVELS = ['A-','B-','C+','C','C-','D+','D'];
+const PER_PAGE = 15;
+const $ = id => document.getElementById(id);
+let level = 'all', page = 1;
+const fa = n => n.toLocaleString('fa-IR');
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cls(l){return 'lvl-'+l.replace('+','\\+');}
+function chips(){
+  const all = [{k:'all',t:'همه'}].concat(LEVELS.map(l=>({k:l,t:l})));
+  $('chips').innerHTML = all.map(c=>'<button class="chip'+(c.k===level?' active':'')+'" data-k="'+c.k+'">'+esc(c.t)+'</button>').join('');
+}
+function filtered(){
+  const term = $('q').value.trim();
+  return players.filter(p => (level==='all'||p.level===level) && (!term || p.name.includes(term)));
+}
+function render(){
+  const data = filtered();
+  const pages = Math.max(1, Math.ceil(data.length / PER_PAGE));
+  if(page > pages) page = pages;
+  const start = (page-1)*PER_PAGE;
+  const slice = data.slice(start, start+PER_PAGE);
+  $('count').textContent = data.length ? ('نمایش '+fa(start+1)+' تا '+fa(start+slice.length)+' از '+fa(data.length)) : '';
+  $('pageinfo').textContent = data.length ? ('صفحه '+fa(page)+' از '+fa(pages)) : '';
+  $('list').innerHTML = slice.length ? slice.map((p,i)=>'<div class="card"><span class="idx">'+fa(start+i+1)+'</span><span class="name">'+esc(p.name)+'</span><span class="badge '+cls(p.level)+'">'+esc(p.level)+'</span></div>').join('') : '<div class="empty">نتیجه‌ای پیدا نشد</div>';
+  renderPager(pages);
+  chips();
+}
+function renderPager(pages){
+  if(pages<=1){ $('pager').innerHTML=''; return; }
+  let h = '<button data-p="'+(page-1)+'" '+(page===1?'disabled':'')+'>›</button>';
+  for(let i=1;i<=pages;i++) h += '<button data-p="'+i+'" class="'+(i===page?'active':'')+'">'+fa(i)+'</button>';
+  h += '<button data-p="'+(page+1)+'" '+(page===pages?'disabled':'')+'>‹</button>';
+  $('pager').innerHTML = h;
+}
+$('chips').addEventListener('click', e=>{
+  const b = e.target.closest('.chip'); if(!b) return;
+  level = b.dataset.k; page = 1; render();
+});
+$('pager').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-p]'); if(!b || b.disabled) return;
+  page = +b.dataset.p; render();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+$('q').addEventListener('input', ()=>{ page = 1; render(); });
+const cb = $('chips');
+cb.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { cb.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive:false});
+let down = false, sx = 0, sl = 0, moved = false;
+cb.addEventListener('mousedown', e => { down = true; moved = false; sx = e.pageX; sl = cb.scrollLeft; cb.style.cursor = 'grabbing'; });
+window.addEventListener('mouseup', () => { down = false; cb.style.cursor = 'grab'; });
+cb.addEventListener('mousemove', e => { if (!down) return; const dx = e.pageX - sx; if (Math.abs(dx) > 4) moved = true; cb.scrollLeft = sl - dx; });
+cb.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+render();
+</script>
+</body>
+</html>
