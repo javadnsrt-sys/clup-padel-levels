@@ -33,10 +33,10 @@ body{font-family:Vazirmatn,Tahoma,sans-serif;background:#eef2f5;color:#1d2530;di
 .badge{flex-shrink:0;display:inline-block;direction:ltr;unicode-bidi:isolate;padding:4px 11px;border-radius:999px;font-weight:800;font-size:13px;color:#fff;background:#64748b;min-width:42px;text-align:center}
 .lvl-A-{background:#7b2cbf}
 .lvl-B-{background:#1d4ed8}
-.lvl-C\+{background:#0d9488}
+.lvl-Cplus{background:#0d9488}
 .lvl-C{background:#16a34a}
 .lvl-C-{background:#65a30d}
-.lvl-D\+{background:#ca8a04}
+.lvl-Dplus{background:#ca8a04}
 .lvl-D{background:#ea580c}
 .empty{text-align:center;color:#5b6573;padding:40px 16px;font-size:14px}
 .pager{flex-shrink:0;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 16px 18px;flex-wrap:wrap}
@@ -74,7 +74,7 @@ const $ = id => document.getElementById(id);
 let level = 'all', page = 1;
 const fa = n => n.toLocaleString('fa-IR');
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function cls(l){return 'lvl-'+l.replace('+','\\+');}
+function cls(l){return 'lvl-'+l.replace('+','plus');}
 function chips(){
   const all = [{k:'all',t:'همه'}].concat(LEVELS.map(l=>({k:l,t:l})));
   $('chips').innerHTML = all.map(c=>'<button class="chip'+(c.k===level?' active':'')+'" data-k="'+c.k+'">'+esc(c.t)+'</button>').join('');
